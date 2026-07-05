@@ -393,6 +393,13 @@ function String(value) {
 declare const myValue: object;
 String(myValue);
     `,
+    // https://github.com/typescript-eslint/typescript-eslint/issues/12490
+    `
+const String = (x: unknown) => 'safe';
+function f() {
+  String({});
+}
+    `,
     `
 import { String } from 'foo';
 String({});
@@ -1011,6 +1018,40 @@ function foo<T>(x: T) {
     },
     {
       code: 'String({});',
+      errors: [
+        {
+          data: {
+            certainty: 'will',
+            name: '{}',
+          },
+          messageId: 'baseToString',
+        },
+      ],
+    },
+    // https://github.com/typescript-eslint/typescript-eslint/issues/12490
+    // a type-only declaration named `String` does not shadow the built-in value
+    {
+      code: `
+type String = { foo: string };
+String({});
+      `,
+      errors: [
+        {
+          data: {
+            certainty: 'will',
+            name: '{}',
+          },
+          messageId: 'baseToString',
+        },
+      ],
+    },
+    {
+      code: `
+interface String {
+  foo: string;
+}
+String({});
+      `,
       errors: [
         {
           data: {
